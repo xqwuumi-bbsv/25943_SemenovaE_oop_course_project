@@ -1,8 +1,11 @@
 #include <iostream>
 #include "ingredient.h"
 #include "recipe.h"
+#include "recipe_manager.h"
 
 int main() {
+
+	// Omelet
 
 	mealplanner::Ingredient egg("Яйцо куриное", 2, "шт.");
 	mealplanner::Ingredient milk("Молоко", 100, "мл");
@@ -22,13 +25,45 @@ int main() {
 	omelet.addIngredient(salt);
 	omelet.addIngredient(butter);
 
-	std::cout << "Рецепт: " << omelet.getRecipeName() << std::endl;
-	std::cout << "Ингредиенты:" << std::endl;
-	for (const mealplanner::Ingredient& ingredient : omelet.getRecipeIngredients()) {
-		std::cout << "- " << ingredient.getIngredientName() << ": " << ingredient.getIngredientAmount() << " " << ingredient.getMeasurementUnit() << std::endl;
-	}
-	std::cout << "Приготовление:" << std::endl;
-	std::cout << omelet.getRecipeInstruction() << std::endl;
+	// Salad
 
+	mealplanner::Recipe salad(
+		"Овощной салат",
+		"Нарежьте овощи любым удобным для Вас способом. "
+		"Смешайте в глубокой тарелке огурцы, помидоры и соль. "
+		"Добавьте растительное масло и перемешайте."
+	);
+
+	salad.addIngredient(
+		mealplanner::Ingredient("Огурец", 150, "г")
+	);
+	salad.addIngredient(
+		mealplanner::Ingredient("Помидор", 200, "г")
+	);
+	salad.addIngredient(
+		mealplanner::Ingredient("Соль", 0.25, "ч. л.")
+	);
+	salad.addIngredient(
+		mealplanner::Ingredient("Масло растительное", 1, "ст. л.")
+	);
+
+	mealplanner::RecipeManager manager;
+	manager.addRecipe(omelet);
+	manager.addRecipe(salad);
+
+	for (const mealplanner::Recipe& recipe : manager.getRecipes()) {
+		std::cout << "Рецепт: " << recipe.getRecipeName() << std::endl;
+		std::cout << "Ингредиенты:" << std::endl;
+
+		for (const mealplanner::Ingredient& ingredient : recipe.getRecipeIngredients()) {
+			std::cout << "- " << ingredient.getIngredientName() << ": " << ingredient.getIngredientAmount() << " " << ingredient.getMeasurementUnit() << std::endl;
+		}
+
+		std::cout << "Приготовление:" << std::endl;
+		std::cout << recipe.getRecipeInstruction() << std::endl;
+
+		std::cout << std::endl;
+	}
+	
 	return 0;
 }
