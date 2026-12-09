@@ -2,6 +2,7 @@
 
 #include "recipe.h"
 #include <vector>
+#include <optional>
 
 namespace mealplanner {
 
@@ -12,5 +13,8 @@ namespace mealplanner {
 		void addRecipe(const Recipe& new_recipe);
 
 		const std::vector<Recipe>& getRecipes() const;
+
+		std::optional<Recipe> findRecipeByName(const std::string& name) const;
 	};
+
 }

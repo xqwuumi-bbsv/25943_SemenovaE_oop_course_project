@@ -51,6 +51,16 @@ int main() {
 	manager.addRecipe(omelet);
 	manager.addRecipe(salad);
 
+	std::optional<mealplanner::Recipe> found = manager.findRecipeByName("Суп");
+	if (found.has_value()) {
+		std::cout << "Найден рецепт: " << found.value().getRecipeName() << std::endl;
+		std::cout << std::endl;
+	}
+	else {
+		std::cout << "Результат не найден" << std::endl;
+		std::cout << std::endl;
+	}
+
 	for (const mealplanner::Recipe& recipe : manager.getRecipes()) {
 		std::cout << "Рецепт: " << recipe.getRecipeName() << std::endl;
 		std::cout << "Ингредиенты:" << std::endl;
