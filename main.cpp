@@ -51,13 +51,37 @@ int main() {
 	manager.addRecipe(omelet);
 	manager.addRecipe(salad);
 
+	// Поиск рецепта
+
 	std::optional<mealplanner::Recipe> found = manager.findRecipeByName("Суп");
 	if (found.has_value()) {
-		std::cout << "Найден рецепт: " << found.value().getRecipeName() << std::endl;
+		std::cout << "Поиск: рецепт найден: " << found.value().getRecipeName() << std::endl;
 		std::cout << std::endl;
 	}
 	else {
-		std::cout << "Результат не найден" << std::endl;
+		std::cout << "Поиск: рецепт не найден" << std::endl;
+		std::cout << std::endl;
+	}
+
+	// Удаление рецепта
+
+	bool removed = manager.removeRecipeByName("Омлет");
+	if (removed) {
+		std::cout << "Удаление: рецепт удален" << std::endl;
+		std::cout << std::endl;
+	}
+	else {
+		std::cout << "Удаление: рецепт не найден" << std::endl;
+		std::cout << std::endl;
+	}
+
+	bool removed_again = manager.removeRecipeByName("Омлет");
+	if (removed_again) {
+		std::cout << "Повторное удаление: рецепт удален" << std::endl;
+		std::cout << std::endl;
+	}
+	else {
+		std::cout << "Повторное удаление: рецепт не найден" << std::endl;
 		std::cout << std::endl;
 	}
 

@@ -18,4 +18,15 @@ namespace mealplanner {
 		return std::nullopt;
 	}
 
+	bool RecipeManager::removeRecipeByName(const std::string& name) {
+		for (auto it = recipes.begin(); it != recipes.end(); ++it) {
+			if (it->getRecipeName() == name) {
+				recipes.erase(it);
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 }

@@ -15,6 +15,8 @@ namespace mealplanner {
 		const std::vector<Recipe>& getRecipes() const;
 
 		std::optional<Recipe> findRecipeByName(const std::string& name) const;
+
+		bool removeRecipeByName(const std::string& name);
 	};
 
 }
