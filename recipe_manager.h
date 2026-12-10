@@ -17,6 +17,8 @@ namespace mealplanner {
 		std::optional<Recipe> findRecipeByName(const std::string& name) const;
 
 		bool removeRecipeByName(const std::string& name);
+
+		bool updateRecipeByName(const std::string& name, const Recipe& updated_recipe);
 	};
 
 }

@@ -29,4 +29,15 @@ namespace mealplanner {
 		return false;
 	}
 
+	bool RecipeManager::updateRecipeByName(const std::string& name, const Recipe& updated_recipe) {
+		for (Recipe& recipe : recipes) {
+			if (recipe.getRecipeName() == name) {
+				recipe = updated_recipe;
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 }
