@@ -2,6 +2,9 @@
 #include "ingredient.h"
 #include "recipe.h"
 #include "recipe_manager.h"
+#include "meal.h"
+#include "day_plan.h"
+#include "meal_plan.h"
 
 int main() {
 
@@ -50,6 +53,207 @@ int main() {
 	mealplanner::RecipeManager manager;
 	manager.addRecipe(omelet);
 	manager.addRecipe(salad);
+
+	// План на 2 дня
+
+	mealplanner::DayPlan first_day("2026-12-11");
+
+	first_day.addMeal(
+		mealplanner::Meal(mealplanner::MealType::Breakfast, omelet)
+	);
+
+	first_day.addMeal(
+		mealplanner::Meal(mealplanner::MealType::Lunch, salad)
+	);
+
+	mealplanner::DayPlan second_day("2026-12-12");
+
+	second_day.addMeal(
+		mealplanner::Meal(mealplanner::MealType::Breakfast, omelet)
+	);
+
+	second_day.addMeal(
+		mealplanner::Meal(mealplanner::MealType::Dinner, salad)
+	);
+
+	mealplanner::MealPLan plan;
+	plan.addDay(first_day);
+	plan.addDay(second_day);
+
+	bool added_again = plan.addDay(first_day);
+	if (added_again) {
+		std::cout << "Повторное добавление: день добавлен" << std::endl;
+	}
+	else {
+		std::cout << "Повторное добавление: дата уже есть в плане" << std::endl;
+	}
+	std::cout << "Количество дней: " << plan.getDays().size() << std::endl;
+	std::cout << std::endl;
+
+	std::cout << "План питания:" << std::endl;
+
+	for (const mealplanner::DayPlan day : plan.getDays()) {
+		std::cout << std::endl;
+		std::cout << "Дата: " << day.getDate() << std::endl;
+
+		for (const mealplanner::Meal& meal : day.getMeals()) {
+			switch (meal.getMealType()) {
+			case mealplanner::MealType::Breakfast:
+				std::cout << "Завтрак";
+				break;
+			case mealplanner::MealType::Lunch:
+				std::cout << "Обед";
+				break;
+			case mealplanner::MealType::Dinner:
+				std::cout << "Ужин";
+				break;
+			case mealplanner::MealType::Snack:
+				std::cout << "Перекус";
+				break;
+			}
+
+			std::cout << ": " << meal.getRecipe().getRecipeName() << std::endl;
+		}
+	}
+
+	std::cout << std::endl;
+
+	// Поиск дня
+
+	std::optional<mealplanner::DayPlan> found_day = plan.findDayByDate("2026-12-20");
+
+	if (found_day.has_value()) {
+		std::cout << "Поиск дня: найден " << found_day.value().getDate() << std::endl;
+		std::cout << "Количество приемов пищи: " << found_day.value().getMeals().size() << std::endl;
+	}
+	else {
+		std::cout << "Поиск дня: дата не найдена" << std::endl;
+	}
+
+	std::cout << std::endl;
+
+	// Удаление дня
+
+	bool day_removed = plan.removeDayByDate("2026-12-11");
+
+	if (day_removed) {
+		std::cout << "Удаление дня: день удален" << std::endl;
+	}
+	else {
+		std::cout << "Удаление дня: дата не найдена" << std::endl;
+	}
+
+	bool day_removed_again = plan.removeDayByDate("2026-12-11");
+
+	if (day_removed_again) {
+		std::cout << "Повторное удаление дня: день удален" << std::endl;
+	}
+	else {
+		std::cout << "Повторное удаление дня: дата не найдена" << std::endl;
+	}
+
+	std::cout << "Количество дней после удаления: " << plan.getDays().size() << std::endl;
+
+	std::cout << "Оставшиеся даты:" << std::endl;
+
+	for (const mealplanner::DayPlan& day : plan.getDays()) {
+		std::cout << day.getDate() << std::endl;
+	}
+
+	std::cout << std::endl;
+
+	// Изменение меню на день
+
+	mealplanner::DayPlan updated_day("2026-12-12");
+
+	updated_day.addMeal(
+		mealplanner::Meal(mealplanner::MealType::Breakfast, omelet)
+	);
+
+	updated_day.addMeal(
+		mealplanner::Meal(mealplanner::MealType::Lunch, salad)
+	);
+
+	bool day_updated = plan.updateDayByDate("2026-12-12", updated_day);
+
+	if (day_updated) {
+		std::cout << "Изменение дня: меню обновлено" << std::endl;
+	}
+	else {
+		std::cout << "Изменение дня: день не найден или даты не совпадают" << std::endl;
+	}
+
+	std::optional<mealplanner::DayPlan> updated_result = plan.findDayByDate("2026-12-12");
+
+	if (updated_result.has_value()) {
+		std::cout << "Меню на " << updated_result.value().getDate() << std::endl;
+
+		for (const mealplanner::Meal& meal : updated_result.value().getMeals()) {
+			switch (meal.getMealType()) {
+			case mealplanner::MealType::Breakfast:
+				std::cout << "Завтрак";
+				break;
+			case mealplanner::MealType::Lunch:
+				std::cout << "Обед";
+				break;
+			case mealplanner::MealType::Dinner:
+				std::cout << "Ужин";
+				break;
+			case mealplanner::MealType::Snack:
+				std::cout << "Перекус";
+				break;
+			}
+
+			std::cout << ": " << meal.getRecipe().getRecipeName() << std::endl;
+		}
+	}
+
+	std::cout << std::endl;
+
+	// Даты совпадают, но такого дня нет в плане.
+	mealplanner::DayPlan missing_day("2026-12-20");
+
+	bool missing_updated = plan.updateDayByDate("2026-12-20",missing_day);
+
+	// День есть в плане, но дата нового объекта отличается.
+	mealplanner::DayPlan different_date_day("2026-12-21");
+
+	bool different_date_updated = plan.updateDayByDate("2026-12-12",  different_date_day);
+
+	std::cout << std::boolalpha;
+
+	std::cout << "Обновление отсутствующего дня: " << missing_updated << std::endl;
+	std::cout << "Обновление с другой датой: " << different_date_updated << std::endl;
+	std::cout << "Количество дней: " << plan.getDays().size() << std::endl;
+	std::optional<mealplanner::DayPlan> unchanged_day = plan.findDayByDate("2026-12-12");
+
+	if (unchanged_day.has_value()) {
+		std::cout << "Меню на " << unchanged_day.value().getDate() << std::endl;
+
+		for (const mealplanner::Meal& meal : unchanged_day.value().getMeals()) {
+			switch (meal.getMealType()) {
+			case mealplanner::MealType::Breakfast:
+				std::cout << "Завтрак";
+				break;
+			case mealplanner::MealType::Lunch:
+				std::cout << "Обед";
+				break;
+			case mealplanner::MealType::Dinner:
+				std::cout << "Ужин";
+				break;
+			case mealplanner::MealType::Snack:
+				std::cout << "Перекус";
+				break;
+			}
+
+			std::cout << ": " << meal.getRecipe().getRecipeName() << std::endl;
+		}
+	}
+	else {
+		std::cout << "Ошибка: прежний день не найден" << std::endl;
+	}
+
+	std::cout << std::noboolalpha << std::endl;
 
 	// Поиск рецепта
 
