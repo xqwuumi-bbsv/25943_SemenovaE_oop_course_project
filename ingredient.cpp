@@ -1,4 +1,5 @@
 #include "ingredient.h"
+#include "validation.h"
 #include <stdexcept>
 #include <cmath>
 
@@ -7,7 +8,7 @@ namespace mealplanner {
 	Ingredient::Ingredient(const std::string& new_ingredient_name, double new_ingredient_amount, const std::string& new_measurement_unit) :
 		ingredient_name(new_ingredient_name), ingredient_amount(new_ingredient_amount), measurement_unit(new_measurement_unit) {
 
-		if (ingredient_name.empty()) {
+		if (isBlank(ingredient_name)) {
 			throw std::invalid_argument("Название ингредиента не должно быть пустым.");
 		}
 
@@ -15,7 +16,7 @@ namespace mealplanner {
 			throw std::invalid_argument("Количество ингредиентов должно быть конечным числом больше нуля.");
 		}
 
-		if (measurement_unit.empty()) {
+		if (isBlank(measurement_unit)) {
 			throw std::invalid_argument("Единица измерения не должна быть пустой.");
 		}
 	}

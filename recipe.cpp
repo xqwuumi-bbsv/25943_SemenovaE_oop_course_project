@@ -1,4 +1,5 @@
 #include "recipe.h"
+#include "validation.h"
 #include <stdexcept>
 
 namespace mealplanner {
@@ -6,11 +7,11 @@ namespace mealplanner {
 	Recipe::Recipe(const std::string& new_recipe_name, const std::string& new_recipe_instruction) :
 		recipe_name(new_recipe_name), recipe_instruction(new_recipe_instruction) {
 
-		if (recipe_name.empty()) {
+		if (isBlank(recipe_name)) {
 			throw std::invalid_argument("Название рецепта не должно быть пустым.");
 		}
 
-		if (recipe_instruction.empty()) {
+		if (isBlank(recipe_instruction)) {
 			throw std::invalid_argument("Инструкция приготовления не должна быть пустой.");
 		}
 	}

@@ -1,8 +1,12 @@
 #include "recipe_manager.h"
+#include <stdexcept>
 
 namespace mealplanner {
 
 	void RecipeManager::addRecipe(const Recipe& new_recipe) {
+		if (findRecipeByName(new_recipe.getRecipeName()).has_value()) {
+			throw std::invalid_argument("Рецепт с таким названием уже существует.");
+		}
 		recipes.push_back(new_recipe);
 	}
 
@@ -30,6 +34,10 @@ namespace mealplanner {
 	}
 
 	bool RecipeManager::updateRecipeByName(const std::string& name, const Recipe& updated_recipe) {
+		if (name != updated_recipe.getRecipeName() &&
+			findRecipeByName(updated_recipe.getRecipeName()).has_value()) {
+			return false;
+		}
 		for (Recipe& recipe : recipes) {
 			if (recipe.getRecipeName() == name) {
 				recipe = updated_recipe;
