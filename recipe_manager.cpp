@@ -12,6 +12,16 @@ namespace mealplanner {
 
 	const std::vector<Recipe>& RecipeManager::getRecipes() const { return recipes; }
 
+	std::vector<Recipe> RecipeManager::findRecipes(const RecipeFilter& filter) const {
+		std::vector<Recipe> found;
+		for (const Recipe& recipe : recipes) {
+			if (filter.matches(recipe)) {
+				found.push_back(recipe);
+			}
+		}
+		return found;
+	}
+
 	std::optional<Recipe> RecipeManager::findRecipeByName(const std::string& name) const {
 		for (const Recipe& recipe : recipes) {
 			if (recipe.getRecipeName() == name) {
@@ -34,8 +44,7 @@ namespace mealplanner {
 	}
 
 	bool RecipeManager::updateRecipeByName(const std::string& name, const Recipe& updated_recipe) {
-		if (name != updated_recipe.getRecipeName() &&
-			findRecipeByName(updated_recipe.getRecipeName()).has_value()) {
+		if (name != updated_recipe.getRecipeName() && findRecipeByName(updated_recipe.getRecipeName()).has_value()) {
 			return false;
 		}
 		for (Recipe& recipe : recipes) {

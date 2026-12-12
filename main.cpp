@@ -12,6 +12,27 @@
 #include "day_plan.h"
 #include "meal_plan.h"
 
+namespace {
+	void demonstrateSearch(const mealplanner::RecipeManager& manager) {
+		mealplanner::NameRecipeFilter by_name("салат");
+		mealplanner::IngredientRecipeFilter by_ingredient("Молоко");
+		const mealplanner::RecipeFilter* filters[] = { &by_name, &by_ingredient };
+
+		std::cout << std::endl << "Поиск рецептов (с учётом регистра):" << std::endl;
+		for (const mealplanner::RecipeFilter* filter : filters) {
+			std::cout << filter->getDescription() << std::endl;
+			const auto found = manager.findRecipes(*filter);
+			if (found.empty()) {
+				std::cout << "Совпадений нет." << std::endl;
+			}
+			for (const auto& recipe : found) {
+				std::cout << "- " << recipe.getRecipeName() << std::endl;
+			}
+		}
+		std::cout << std::endl;
+	}
+}
+
 int main(int argc, char* argv[]) {
 #ifdef _WIN32
 	SetConsoleOutputCP(CP_UTF8);
@@ -42,6 +63,7 @@ int main(int argc, char* argv[]) {
 					std::cout << "- " << meal.getRecipe().getRecipeName() << std::endl;
 				}
 			}
+			demonstrateSearch(loaded_manager);
 			return 0;
 		}
 
@@ -90,6 +112,7 @@ int main(int argc, char* argv[]) {
 		mealplanner::RecipeManager manager;
 		manager.addRecipe(omelet);
 		manager.addRecipe(salad);
+		demonstrateSearch(manager);
 
 		// План на 2 дня
 

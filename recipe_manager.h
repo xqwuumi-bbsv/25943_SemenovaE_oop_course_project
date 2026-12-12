@@ -1,6 +1,7 @@
 #pragma once
 
 #include "recipe.h"
+#include "recipe_filter.h"
 #include <vector>
 #include <optional>
 
@@ -15,6 +16,8 @@ namespace mealplanner {
 		const std::vector<Recipe>& getRecipes() const;
 
 		std::optional<Recipe> findRecipeByName(const std::string& name) const;
+
+		std::vector<Recipe> findRecipes(const RecipeFilter& filter) const;
 
 		bool removeRecipeByName(const std::string& name);
 
