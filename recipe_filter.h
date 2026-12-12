@@ -12,6 +12,15 @@ namespace mealplanner {
 		virtual std::string getDescription() const = 0;
 	};
 
+	class CategoryRecipeFilter : public RecipeFilter {
+	private:
+		RecipeCategory category;
+	public:
+		explicit CategoryRecipeFilter(RecipeCategory new_category);
+		bool matches(const Recipe& recipe) const override;
+		std::string getDescription() const override;
+	};
+
 	class NameRecipeFilter : public RecipeFilter {
 	private:
 		std::string query;

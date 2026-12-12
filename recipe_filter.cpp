@@ -4,6 +4,18 @@
 
 namespace mealplanner {
 
+	CategoryRecipeFilter::CategoryRecipeFilter(RecipeCategory new_category) : category(new_category) {
+		getCategoryName(category);
+	}
+
+	bool CategoryRecipeFilter::matches(const Recipe& recipe) const {
+		return recipe.getCategory() == category;
+	}
+
+	std::string CategoryRecipeFilter::getDescription() const {
+		return "Категория: " + getCategoryName(category);
+	}
+
 	NameRecipeFilter::NameRecipeFilter(const std::string& new_query) : query(new_query) {
 		if (isBlank(query)) {
 			throw std::invalid_argument("Поисковый запрос не должен быть пустым.");

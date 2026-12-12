@@ -1,5 +1,6 @@
 #include "data_storage.h"
 #include <fstream>
+#include <filesystem>
 #include <iomanip>
 #include <limits>
 #include <locale>
@@ -35,23 +36,50 @@ namespace mealplanner {
         }
 
         void writeRecipe(std::ostream& output, const Recipe& recipe) {
-            output << std::quoted(recipe.getRecipeName()) << std::endl << std::quoted(recipe.getRecipeInstruction()) << std::endl << recipe.getRecipeIngredients().size() << std::endl;
+            output << std::quoted(recipe.getRecipeName()) << std::endl
+                   << std::quoted(recipe.getRecipeInstruction()) << std::endl
+                   << static_cast<int>(recipe.getCategory()) << ' ' << recipe.getPortions() << std::endl
+                   << recipe.getRecipeIngredients().size() << std::endl;
             for (const Ingredient& ingredient : recipe.getRecipeIngredients()) {
-                output << std::quoted(ingredient.getIngredientName()) << ' ' << ingredient.getIngredientAmount() << ' ' << std::quoted(ingredient.getMeasurementUnit()) << std::endl;
+                const auto amount = ingredient.getIngredientAmount();
+                output << std::quoted(ingredient.getIngredientName()) << ' ' << amount.has_value();
+                if (amount) {
+                    output << ' ' << *amount << ' ' << std::quoted(ingredient.getMeasurementUnit());
+                }
+                output << ' ' << std::quoted(ingredient.getAmountNote()) << std::endl;
             }
         }
 
-        Recipe readRecipe(std::istream& input) {
+        Recipe readRecipe(std::istream& input, int version) {
             const std::string name = readText(input);
             const std::string instruction = readText(input);
-            Recipe recipe(name, instruction);
+            int category = 0;
+            int portions = 0;
+            if (version >= 2) {
+                require(static_cast<bool>(input >> category >> portions));
+                require(category >= 0 && category <= static_cast<int>(RecipeCategory::Snack));
+                if (version == 2) {
+                    readText(input); // Пропускаем источник из прежней версии файла.
+                }
+            }
+            Recipe recipe(name, instruction, static_cast<RecipeCategory>(category), portions);
             const int count = readCount(input);
             for (int i = 0; i < count; ++i) {
                 const std::string ingredient_name = readText(input);
+                int has_amount = 1;
+                if (version >= 2) {
+                    require(static_cast<bool>(input >> has_amount));
+                    require(has_amount == 0 || has_amount == 1);
+                }
+                if (has_amount == 0) {
+                    recipe.addIngredient(Ingredient(ingredient_name, readText(input)));
+                    continue;
+                }
                 double amount = 0;
                 require(static_cast<bool>(input >> amount));
                 const std::string unit = readText(input);
-                recipe.addIngredient(Ingredient(ingredient_name, amount, unit));
+                const std::string note = version >= 2 ? readText(input) : "";
+                recipe.addIngredient(Ingredient(ingredient_name, amount, unit, note));
             }
             return recipe;
         }
@@ -81,7 +109,7 @@ namespace mealplanner {
         std::ostringstream output;
         output.imbue(std::locale::classic());
         output << std::setprecision(std::numeric_limits<double>::max_digits10);
-        output << "MEALPLANNER 1" << std::endl << manager.getRecipes().size() << std::endl;
+        output << "MEALPLANNER 3" << std::endl << manager.getRecipes().size() << std::endl;
         for (const Recipe& recipe : manager.getRecipes()) {
             writeRecipe(output, recipe);
         }
@@ -97,7 +125,7 @@ namespace mealplanner {
         if (data.size() > 16 * 1024 * 1024) {
             throw std::runtime_error("Размер файла данных не должен превышать 16 МБ.");
         }
-        std::ofstream file(filename, std::ios::binary);
+        std::ofstream file(std::filesystem::u8path(filename), std::ios::binary);
         if (!file) {
             throw std::runtime_error("Не удалось открыть файл для записи.");
         }
@@ -109,7 +137,7 @@ namespace mealplanner {
     }
 
     void loadData(const std::string& filename, RecipeManager& manager, MealPLan& plan) {
-        std::ifstream input(filename, std::ios::binary | std::ios::ate);
+        std::ifstream input(std::filesystem::u8path(filename), std::ios::binary | std::ios::ate);
         if (!input) {
             throw std::runtime_error("Не удалось открыть файл для чтения.");
         }
@@ -120,13 +148,13 @@ namespace mealplanner {
         std::string signature;
         int version = 0;
         require(static_cast<bool>(input >> signature >> version));
-        require(signature == "MEALPLANNER" && version == 1);
+        require(signature == "MEALPLANNER" && version >= 1 && version <= 3);
 
         RecipeManager loaded_manager;
         MealPLan loaded_plan;
         const int recipe_count = readCount(input);
         for (int i = 0; i < recipe_count; ++i) {
-            loaded_manager.addRecipe(readRecipe(input));
+            loaded_manager.addRecipe(readRecipe(input, version));
         }
         const int day_count = readCount(input);
         for (int i = 0; i < day_count; ++i) {
@@ -137,7 +165,7 @@ namespace mealplanner {
                 require(static_cast<bool>(input >> type));
                 require(type >= static_cast<int>(MealType::Breakfast) &&
                         type <= static_cast<int>(MealType::Snack));
-                day.addMeal(Meal(static_cast<MealType>(type), readRecipe(input)));
+                day.addMeal(Meal(static_cast<MealType>(type), readRecipe(input, version)));
             }
             require(loaded_plan.addDay(day));
         }
