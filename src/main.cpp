@@ -1,5 +1,6 @@
 #include "data_storage.h"
 #include "initial_data.h"
+#include "gui.h"
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
@@ -7,6 +8,7 @@
 #include <utility>
 #include <vector>
 #ifdef _WIN32
+#include "gui_common.h"
 #include <windows.h>
 #endif
 
@@ -54,7 +56,16 @@ int runApplication(int argc, char* argv[]) {
             (command != "--load" && command != "--save" && command != "--recipe"))) {
             throw std::invalid_argument("Запуск: main.exe [--load файл | --save файл | --recipe название]");
         }
-        const std::string filename = command == "--load" ? argv[2] : "mealplanner.txt";
+        auto dataDirectory = std::filesystem::absolute(std::filesystem::u8path(argv[0])).parent_path();
+        const auto directoryName = dataDirectory.filename();
+        if (dataDirectory.parent_path().filename() == "build" &&
+            (directoryName == "qt" || directoryName == "Debug" || directoryName == "Release" ||
+             directoryName == "RelWithDebInfo" || directoryName == "MinSizeRel")) {
+            dataDirectory = dataDirectory.parent_path().parent_path();
+        } else if (directoryName == "build") {
+            dataDirectory = dataDirectory.parent_path();
+        }
+        const std::string filename = command == "--load" ? argv[2] : (dataDirectory / "mealplanner.txt").u8string();
         mealplanner::RecipeManager manager;
         mealplanner::MealPLan plan;
         if (command == "--load" || std::filesystem::exists(std::filesystem::u8path(filename))) {
@@ -63,13 +74,16 @@ int runApplication(int argc, char* argv[]) {
                 << ", дней: " << plan.getDays().size() << std::endl;
         } else {
             manager = mealplanner::createInitialCatalog();
-            // План остаётся пустым: пользователь самостоятельно выбирает даты и блюда.
             mealplanner::saveData(filename, manager, plan);
             std::cout << "Создан стартовый каталог: " << manager.getRecipes().size()
                 << " рецептов. План питания пуст." << std::endl;
         }
+#ifdef _WIN32
+        if (argc == 1) {
+            return mealplanner::runGui(manager, plan, filename);
+        }
+#endif
         if (command == "--save") {
-            // Экспортирует текущие данные, не заменяя их стартовым набором.
             mealplanner::saveData(argv[2], manager, plan);
             std::cout << "Данные сохранены." << std::endl;
         }
@@ -91,13 +105,18 @@ int runApplication(int argc, char* argv[]) {
         }
         return 0;
     } catch (const std::exception& error) {
+#ifdef _WIN32
+        if (argc == 1) {
+            mealplanner::gui::error(nullptr, error);
+            return 1;
+        }
+#endif
         std::cerr << "Ошибка: " << error.what() << std::endl;
         return 1;
     }
 }
 
 #ifdef _WIN32
-// Windows передаёт аргументы в UTF-16. Внутри приложения строки хранятся в UTF-8.
 int wmain(int argc, wchar_t* argv[]) {
     std::vector<std::string> arguments;
     for (int i = 0; i < argc; ++i) {
@@ -111,7 +130,7 @@ int wmain(int argc, wchar_t* argv[]) {
             argument.data(), length, nullptr, nullptr) == 0) {
             return 1;
         }
-        argument.pop_back(); // Убираем завершающий нулевой символ из длины строки.
+        argument.pop_back();
         arguments.push_back(std::move(argument));
     }
     std::vector<char*> pointers;

@@ -59,7 +59,7 @@ namespace mealplanner {
                 require(static_cast<bool>(input >> category >> portions));
                 require(category >= 0 && category <= static_cast<int>(RecipeCategory::Snack));
                 if (version == 2) {
-                    readText(input); // Пропускаем источник из прежней версии файла.
+                    readText(input);
                 }
             }
             Recipe recipe(name, instruction, static_cast<RecipeCategory>(category), portions);
