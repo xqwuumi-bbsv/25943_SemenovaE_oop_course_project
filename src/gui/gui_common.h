@@ -1,4 +1,7 @@
 #pragma once
+/** @file gui_common.h
+ * @brief UTF-8 conversion, error messages and quantity parsing for Qt forms.
+ */
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -10,11 +13,15 @@
 #include <cmath>
 #include <stdexcept>
 
+/** @brief Provides small helpers shared by the Qt windows. */
 namespace mealplanner::gui {
+    /** @brief Converts an internal UTF-8 string to Qt text. */
     inline QString qstr(const std::string& value) {
         return QString::fromUtf8(value.data(), static_cast<qsizetype>(value.size()));
     }
+    /** @brief Converts Qt text to the internal UTF-8 representation. */
     inline std::string utf8(const QString& value) { return value.toUtf8().toStdString(); }
+    /** @brief Displays an exception, including errors before GUI initialization. */
     inline void error(QWidget* owner, const std::exception& exception) {
         if (QApplication::instance()) {
             QMessageBox::warning(owner, QStringLiteral("Не удалось выполнить действие"), qstr(exception.what()));
@@ -26,6 +33,10 @@ namespace mealplanner::gui {
             QMessageBox::warning(nullptr, QStringLiteral("Не удалось открыть приложение"), qstr(exception.what()));
         }
     }
+    /** @brief Parses a positive decimal, fraction or mixed fraction.
+     * @param value User input, such as 0,5, 1/3 or 2 1/2.
+     * @throws std::invalid_argument If the quantity is invalid or not positive.
+     */
     inline double amount(QString value) {
         value = value.trimmed().replace(',', '.');
         const QRegularExpression fraction(QStringLiteral("^(?:(\\d+)\\s+)?(\\d+)\\s*/\\s*(\\d+)$"));

@@ -1,3 +1,6 @@
+/** @file validation.cpp
+ * @brief Shared text and Gregorian calendar validation.
+ */
 #include "validation.h"
 #include <algorithm>
 #include <cctype>

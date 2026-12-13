@@ -1,3 +1,6 @@
+/** @file meal.cpp
+ * @brief Planned meals retain their own recipe copies.
+ */
 #include "meal.h"
 #include <stdexcept>
 

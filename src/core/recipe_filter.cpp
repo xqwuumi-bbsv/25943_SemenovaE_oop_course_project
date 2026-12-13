@@ -1,3 +1,6 @@
+/** @file recipe_filter.cpp
+ * @brief Concrete search strategies with case-sensitive matching.
+ */
 #include "recipe_filter.h"
 #include "validation.h"
 #include <stdexcept>

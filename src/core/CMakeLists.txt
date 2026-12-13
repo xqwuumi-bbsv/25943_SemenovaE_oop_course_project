@@ -13,5 +13,5 @@ add_library(mealplanner_core STATIC
 
 target_include_directories(mealplanner_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 if(MSVC)
-    target_compile_options(mealplanner_core PRIVATE /utf-8 /W4 /permissive- /Zc:__cplusplus)
+    target_compile_options(mealplanner_core PUBLIC /utf-8 /W4 /permissive- /Zc:__cplusplus)
 endif()

@@ -1,0 +1,79 @@
+/**
+@mainpage Менеджер рецептов / Recipe Manager
+
+@section purpose Назначение / Purpose
+
+Приложение хранит рецепты и позволяет составлять меню по датам.
+Пользователь выбирает блюда из каталога, редактирует свои рецепты и сохраняет
+план питания между запусками. Каталог первого запуска содержит 12 рецептов:
+по три варианта завтрака, обеда, ужина и перекуса.
+
+The application stores recipes and dated meal plans. Users can edit the catalog,
+choose dishes for each day and keep their menus between sessions. The initial
+catalog contains twelve recipes, with three recipes in each meal category.
+
+@section architecture Устройство / Architecture
+
+Логика находится в пространстве имён mealplanner и статической библиотеке
+mealplanner_core. Ingredient хранит продукт и количество; Recipe объединяет
+ингредиенты и инструкцию. RecipeManager управляет каталогом. Meal хранит снимок
+рецепта, DayPlan объединяет блюда одной даты, MealPLan содержит набор дней.
+Интерфейс Qt находится в src/gui. Тесты выделены в mealplanner::tests.
+Точки входа main и wmain остаются глобальными согласно требованиям среды запуска.
+
+The core library has no Qt dependency. Its classes encapsulate their state and
+expose validated operations. The Qt layer uses these operations and handles
+dialogs, draft changes and persistence errors. The required process entry points
+remain global; application code belongs to the project namespace.
+
+@section strategy Паттерн «Стратегия» / Strategy pattern
+
+RecipeFilter — абстрактный интерфейс стратегии. NameRecipeFilter,
+IngredientRecipeFilter и CategoryRecipeFilter — конкретные алгоритмы.
+RecipeManager выступает контекстом: его метод findRecipes принимает ссылку
+на базовый интерфейс и вызывает виртуальный matches для каждого рецепта.
+Так используются наследование и полиморфизм; новый способ поиска можно добавить
+отдельным классом без изменения алгоритма обхода каталога.
+
+RecipeManager is the context, RecipeFilter is the abstract Strategy, and the three
+derived filters are concrete strategies. Virtual dispatch selects the matching
+algorithm at runtime. Search is case-sensitive and uses substring matching for
+names and ingredients, and exact matching for categories.
+
+@section persistence Хранение / Persistence
+
+При отсутствии mealplanner.txt программа создаёт стартовый каталог и пустой план.
+Рецепты сохраняются после подтверждения редактирования. Изменения меню остаются
+черновиком до нажатия «Сохранить». Эта кнопка сохраняет весь план, включая другие
+даты. При закрытии с правками можно сохранить их, отказаться от них или отменить
+закрытие. Редактирование каталога не сохраняет неподтверждённый черновик плана.
+
+The local text format has a MEALPLANNER signature and version number. The current
+writer uses version 3; the reader also accepts versions 1 and 2. Loading validates
+temporary objects before replacing the current data. Saving validates and
+serializes the data before opening the destination, but the final file write is
+not an atomic replacement. Menu entries keep recipe copies, so deleting a catalog
+recipe does not remove a previously planned dish.
+
+@section build Сборка и документация / Build and documentation
+
+В корне проекта выполните команды из README.md. CMake собирает библиотеку,
+приложение Qt и Google Test. Цель docs создаёт HTML в build/docs/html и XML
+в build/docs/xml. Эта документация генерируется из английских описаний API
+в заголовках и текущей двуязычной обзорной страницы.
+
+Use the root README for build commands and prerequisites. Doxygen is optional for
+normal application builds. Its generated output belongs in the ignored build
+directory; its configuration and source documentation are part of the repository.
+
+@section verification Проверка / Verification
+
+Автоматические тесты проверяют валидацию, работу каталога, стратегии поиска,
+даты, планирование, сохранение, чтение и обработку повреждённых файлов.
+Каждый файловый тест использует собственный временный каталог.
+Интерфейс проверялся отдельным ручным сценарием пользователя.
+
+Automated tests check the core independently of Qt. GUI interactions were checked
+manually. A week can be planned as seven dated menus; the interface has no
+combined weekly overview.
+*/

@@ -7,10 +7,6 @@ set_target_properties(mealplanner PROPERTIES
 )
 target_link_libraries(mealplanner PRIVATE mealplanner_core)
 
-if(MSVC)
-    target_compile_options(mealplanner PRIVATE /utf-8 /W4 /permissive- /Zc:__cplusplus)
-endif()
-
 if(WIN32)
     find_package(Qt6 REQUIRED COMPONENTS Widgets)
     target_sources(mealplanner PRIVATE

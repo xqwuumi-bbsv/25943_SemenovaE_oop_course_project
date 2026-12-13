@@ -1,3 +1,6 @@
+/** @file ingredient.cpp
+ * @brief Validates ingredient quantities and formats them for display.
+ */
 #include "ingredient.h"
 #include "validation.h"
 #include <stdexcept>
@@ -49,6 +52,7 @@ namespace mealplanner {
 		const double whole = std::floor(*ingredient_amount);
 		const double part = *ingredient_amount - whole;
 		bool fraction_found = false;
+        // prefer familiar cooking fractions when the numeric value is close enough
 		for (int denominator : {2, 3, 4, 8}) {
 			for (int numerator = 1; numerator < denominator; ++numerator) {
 				if (std::abs(part - static_cast<double>(numerator) / denominator) < 1e-9) {

@@ -1,3 +1,6 @@
+/** @file recipe_editor.cpp
+ * @brief Builds and validates the recipe editing form.
+ */
 #include "recipe_editor.h"
 #include "gui_common.h"
 #include <QDialog>
@@ -96,6 +99,7 @@ namespace mealplanner {
         QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
         QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, [&] {
             try {
+                // commit the active table cell before reading ingredient values
                 save->setFocus();
                 Recipe recipe(gui::utf8(name->text().trimmed()), gui::utf8(instruction->toPlainText()),
                     static_cast<RecipeCategory>(category->currentIndex()), portions->value());

@@ -1,3 +1,6 @@
+/** @file meal_plan.cpp
+ * @brief Daily menu lookup, replacement and removal.
+ */
 #include "meal_plan.h"
 
 namespace mealplanner {

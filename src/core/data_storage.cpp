@@ -1,3 +1,6 @@
+/** @file data_storage.cpp
+ * @brief Reads validated, versioned data and writes the current text format.
+ */
 #include "data_storage.h"
 #include <fstream>
 #include <filesystem>
@@ -59,6 +62,7 @@ namespace mealplanner {
                 require(static_cast<bool>(input >> category >> portions));
                 require(category >= 0 && category <= static_cast<int>(RecipeCategory::Snack));
                 if (version == 2) {
+                    // version 2 included a source field that the current model no longer stores
                     readText(input);
                 }
             }
@@ -106,6 +110,7 @@ namespace mealplanner {
                 checkRecipeSize(meal.getRecipe());
             }
         }
+        // complete validation and serialization before opening the destination file
         std::ostringstream output;
         output.imbue(std::locale::classic());
         output << std::setprecision(std::numeric_limits<double>::max_digits10);
@@ -150,6 +155,7 @@ namespace mealplanner {
         require(static_cast<bool>(input >> signature >> version));
         require(signature == "MEALPLANNER" && version >= 1 && version <= 3);
 
+        // build temporary objects so a damaged file cannot replace the current session
         RecipeManager loaded_manager;
         MealPLan loaded_plan;
         const int recipe_count = readCount(input);

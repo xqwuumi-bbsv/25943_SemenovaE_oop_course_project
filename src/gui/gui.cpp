@@ -1,3 +1,6 @@
+/** @file gui.cpp
+ * @brief Styled Qt catalog and meal planner with explicit plan saving.
+ */
 #include "gui.h"
 #include "gui_common.h"
 #include "recipe_editor.h"
@@ -14,6 +17,7 @@
 #include <QPushButton>
 #include <QTabWidget>
 #include <QCalendarWidget>
+#include <QPalette>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QCloseEvent>
@@ -83,6 +87,7 @@ namespace mealplanner {
                 try { action(); } catch (const std::exception& exception) { gui::error(this, exception); }
             }
             void persistRecipes(const std::function<void()>& change) {
+                // catalog edits must not save an unfinished meal-plan draft
                 const auto oldManager = manager;
                 try { change(); saveData(filename, manager, savedPlan); }
                 catch (...) { manager = oldManager; throw; }
@@ -94,6 +99,7 @@ namespace mealplanner {
                 saveState->setText(changed ? QStringLiteral("Есть несохранённые изменения в плане") : QStringLiteral("План сохранён"));
             }
             void storePlan() {
+                // mark the plan as saved only after the write succeeds
                 auto snapshot = plan;
                 saveData(filename, manager, snapshot);
                 savedPlan = std::move(snapshot);
@@ -110,6 +116,20 @@ namespace mealplanner {
                 dialog.setWindowTitle(QStringLiteral("Выберите дату меню"));
                 auto* layout = new QVBoxLayout(&dialog);
                 auto* calendar = new QCalendarWidget;
+                QPalette calendarPalette = calendar->palette();
+                calendarPalette.setColor(QPalette::Window, QColor("#f4f6f1"));
+                calendarPalette.setColor(QPalette::WindowText, QColor("#233c32"));
+                calendarPalette.setColor(QPalette::Base, Qt::white);
+                calendarPalette.setColor(QPalette::AlternateBase, QColor("#eaf0e5"));
+                calendarPalette.setColor(QPalette::Text, QColor("#233c32"));
+                calendarPalette.setColor(QPalette::Button, QColor("#eaf0e5"));
+                calendarPalette.setColor(QPalette::ButtonText, QColor("#233c32"));
+                calendarPalette.setColor(QPalette::Highlight, QColor("#3c674b"));
+                calendarPalette.setColor(QPalette::HighlightedText, Qt::white);
+                calendarPalette.setColor(QPalette::Disabled, QPalette::Text, QColor("#78867d"));
+                calendarPalette.setColor(QPalette::Disabled, QPalette::WindowText, QColor("#78867d"));
+                calendarPalette.setColor(QPalette::Disabled, QPalette::ButtonText, QColor("#78867d"));
+                calendar->setPalette(calendarPalette);
                 calendar->setSelectedDate(chosenDate);
                 calendar->setFirstDayOfWeek(Qt::Monday);
                 calendar->setDateEditEnabled(false);
@@ -220,6 +240,7 @@ namespace mealplanner {
                 const auto original = existing ? selectedRecipe() : std::nullopt;
                 if (existing && !original) return;
                 auto draft = original;
+                // keep the completed draft available if writing the file fails
                 while (true) {
                     const auto result = editRecipe(this, draft, manager);
                     if (!result) return;
@@ -423,6 +444,13 @@ namespace mealplanner {
             QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QPlainTextEdit:focus { border: 1px solid #6c9573; }
             QComboBox::drop-down { border: none; width: 23px; }
             QComboBox QAbstractItemView { background: white; selection-background-color: #e2eddb; selection-color: #233c32; }
+            QCalendarWidget { background: #f4f6f1; color: #233c32; }
+            QCalendarWidget QWidget#qt_calendar_navigationbar { background: #eaf0e5; border-radius: 8px; }
+            QCalendarWidget QToolButton { background: transparent; color: #233c32; border: none; border-radius: 6px; padding: 8px; }
+            QCalendarWidget QToolButton:hover { background: #ccddbf; }
+            QCalendarWidget QMenu { background: white; color: #233c32; border: 1px solid #dce5d8; }
+            QCalendarWidget QMenu::item:selected { background: #e2eddb; color: #233c32; }
+            QCalendarWidget QAbstractItemView { background: white; alternate-background-color: #f4f6f1; color: #233c32; selection-background-color: #3c674b; selection-color: white; border: 1px solid #dce5d8; outline: none; }
             QListWidget { background: transparent; border: none; outline: none; }
             QListWidget::item { border-radius: 10px; padding: 9px; margin: 2px 0; background: #f8faf5; }
             QListWidget::item:hover { background: #e1eadb; }

@@ -1,3 +1,6 @@
+/** @file initial_data.cpp
+ * @brief Built-in recipe catalog used only when no local data file exists.
+ */
 #include "initial_data.h"
 #include <initializer_list>
 #include <sstream>

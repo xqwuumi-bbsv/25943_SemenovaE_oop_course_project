@@ -1,3 +1,6 @@
+/** @file day_plan.cpp
+ * @brief A validated date and its ordered meals.
+ */
 #include "day_plan.h"
 #include "validation.h"
 #include <stdexcept>

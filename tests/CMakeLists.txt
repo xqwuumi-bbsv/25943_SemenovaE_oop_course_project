@@ -10,9 +10,5 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(mealplanner_tests model_tests.cpp storage_tests.cpp)
 target_link_libraries(mealplanner_tests PRIVATE mealplanner_core GTest::gtest_main)
-if(MSVC)
-    target_compile_options(mealplanner_tests PRIVATE /utf-8 /W4 /permissive- /Zc:__cplusplus)
-endif()
-
 include(GoogleTest)
-gtest_discover_tests(mealplanner_tests)
+gtest_discover_tests(mealplanner_tests DISCOVERY_MODE PRE_TEST)

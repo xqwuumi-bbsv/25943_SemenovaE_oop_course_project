@@ -1,3 +1,6 @@
+/** @file recipe_manager.cpp
+ * @brief Catalog operations and Strategy-based filtering.
+ */
 #include "recipe_manager.h"
 #include <stdexcept>
 
@@ -14,6 +17,7 @@ namespace mealplanner {
 
 	std::vector<Recipe> RecipeManager::findRecipes(const RecipeFilter& filter) const {
 		std::vector<Recipe> found;
+        // virtual dispatch selects the caller's filtering algorithm
 		for (const Recipe& recipe : recipes) {
 			if (filter.matches(recipe)) {
 				found.push_back(recipe);

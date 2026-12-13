@@ -1,3 +1,6 @@
+/** @file recipe.cpp
+ * @brief Recipe validation and category labels.
+ */
 #include "recipe.h"
 #include "validation.h"
 #include <stdexcept>
